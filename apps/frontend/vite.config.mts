@@ -68,7 +68,21 @@ export default defineConfig(() => ({
   ],
 
   define: {
-    'process.env': process.env,
+    // Only inline public env vars into the client bundle. Inlining all of
+    // process.env would bake secrets (e.g. GOOGLE_CLIENT_SECRET) into the
+    // shipped JS. Not all of NX_*: it includes Nx Cloud access tokens.
+    'process.env': Object.fromEntries(
+      Object.entries(process.env).filter(
+        ([k]) =>
+          k.startsWith('NX_URL') ||
+          [
+            'NX_GA_TRACKINGID',
+            'NX_SHOW_DEV_COMPONENTS',
+            'NODE_ENV',
+            'GOOGLE_CLIENT_ID',
+          ].includes(k)
+      )
+    ),
     __VERSION__: `"${pkg.version}"`,
   },
 
